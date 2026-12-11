@@ -1,0 +1,24 @@
+{
+  "name": "Astana Traffic Racer — 046 CH 02",
+  "short_name": "Мәңгілік Ел 046",
+  "description": "Traffic Racer по проспекту Мәңгілік Ел в Астане на Mitsubishi Outlander 2016 (046 CH 02)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
