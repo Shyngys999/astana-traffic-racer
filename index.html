@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Мәңгілік Ел 046" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Astana Traffic Racer — 046 CH 02</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- MAIN MENU -->
+    <div id="menuScreen" class="overlay menu-screen">
+      <div class="menu-card">
+        <div class="brand-header">
+          <div class="loc-pill">📍 Астана • пр. Мәңгілік Ел</div>
+          <h1>TRAFFIC RACER</h1>
+        </div>
+
+        <div class="car-showcase">
+          <button id="btnShowPhoto" class="car-photo-btn" type="button" title="Открыть фото авто">
+            <img src="./assets/outlander-046.jpg" alt="Mitsubishi Outlander 2016 046 CH 02" />
+            <span class="zoom-badge">📷 Фото</span>
+          </button>
+          <div class="car-meta">
+            <div class="car-title">Mitsubishi Outlander</div>
+            <div class="car-sub">2016 • Серый металлик</div>
+            <div class="kz-plate">
+              <span class="kz-flag">KZ</span>
+              <span class="kz-num">046 CH 02</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-pill">
+            <span>Рекорд</span>
+            <strong id="menuBestScore">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span>Лучшая дистанция</span>
+            <strong id="menuBestDist">0.00 км</strong>
+          </div>
+        </div>
+
+        <div class="selector-group">
+          <div class="sel-label">Режим трассы</div>
+          <div class="chip-row">
+            <button class="chip active" data-mode="oneway" type="button">Одностор.</button>
+            <button class="chip" data-mode="oncoming" type="button">Встречка x2</button>
+            <button class="chip" data-mode="time_attack" type="button">На время</button>
+          </div>
+        </div>
+
+        <div class="selector-group">
+          <div class="sel-label">Атмосфера</div>
+          <div class="chip-row">
+            <button class="chip active" data-theme="winter_dusk" type="button">Зимний закат</button>
+            <button class="chip" data-theme="night" type="button">Ночь</button>
+            <button class="chip" data-theme="day" type="button">День</button>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btnStart" class="btn-primary" type="button">ПОЕХАЛИ!</button>
+          <button id="btnMenuGyro" class="btn-secondary" type="button">📱 Гиро: ВЫКЛ</button>
+        </div>
+
+        <div class="controls-hint">
+          Руль: свайп или удержание слева/справа • Внизу: Тормоз и Газ
+        </div>
+      </div>
+    </div>
+
+    <!-- GAMEPLAY HUD -->
+    <div id="hudLayer" class="hud-layer hidden">
+      <div class="hud-top">
+        <div class="hud-metrics">
+          <div class="metric speed-metric">
+            <strong id="hudSpeed">78</strong>
+            <span>км/ч</span>
+          </div>
+          <div class="metric">
+            <strong id="hudScore">0</strong>
+            <span>очки</span>
+          </div>
+          <div class="metric">
+            <strong id="hudDist">0.00 км</strong>
+            <span>путь</span>
+          </div>
+          <div id="timerBadge" class="metric timer-metric hidden">
+            <strong id="hudTimer">90с</strong>
+            <span>время</span>
+          </div>
+        </div>
+
+        <div class="hud-buttons">
+          <button id="btnGyro" class="icon-btn" type="button" title="Гироскоп">📱</button>
+          <button id="btnMute" class="icon-btn" type="button" title="Звук">🔊</button>
+          <button id="btnPause" class="icon-btn" type="button" title="Пауза">⏸</button>
+        </div>
+      </div>
+
+      <div id="floatingToast" class="floating-toast hidden"></div>
+
+      <!-- Invisible touch steering area -->
+      <div id="steerZone" class="steer-zone">
+        <div class="steer-hints">
+          <span>◀</span>
+          <span>▶</span>
+        </div>
+      </div>
+
+      <!-- Bottom pedals -->
+      <div class="hud-pedals">
+        <button id="pedalBrake" class="pedal pedal-brake" type="button">
+          <span class="pedal-icon">🛑</span>
+          <span class="pedal-label">ТОРМОЗ</span>
+        </button>
+
+        <button id="btnFlash" class="flash-btn" type="button" title="Моргнуть дальним">
+          <span>💡</span>
+          <small>МОРГНУТЬ</small>
+        </button>
+
+        <button id="pedalGas" class="pedal pedal-gas" type="button">
+          <span class="pedal-icon">⚡</span>
+          <span class="pedal-label">ГАЗ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="pauseScreen" class="overlay modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-badge">ПАУЗА</div>
+        <h2>Мәңгілік Ел</h2>
+        <p class="modal-sub">Mitsubishi Outlander • 046 CH 02</p>
+        <div class="modal-actions">
+          <button id="btnResume" class="btn-primary" type="button">ПРОДОЛЖИТЬ</button>
+          <button id="btnPauseRestart" class="btn-secondary" type="button">ЗАНОВО</button>
+          <button id="btnPauseMenu" class="btn-ghost" type="button">В МЕНЮ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER PANEL: ООО ЩЩС! -->
+    <div id="gameOverScreen" class="overlay modal-overlay hidden">
+      <div class="modal-card gameover-card">
+        <div id="goBadge" class="crash-badge">ДТП НА МӘҢГІЛІК ЕЛ</div>
+        <h2 id="goHeadline" class="ooo-shshs">ООО ЩЩС!</h2>
+        <p id="goReason" class="crash-reason">Cobalt (13 регион) оказался на пути</p>
+
+        <div class="go-grid">
+          <div class="go-stat">
+            <span>Счёт</span>
+            <strong id="goScore">0</strong>
+          </div>
+          <div class="go-stat">
+            <span>Дистанция</span>
+            <strong id="goDist">0.00 км</strong>
+          </div>
+          <div class="go-stat">
+            <span>Опасные обгоны</span>
+            <strong id="goNear">0</strong>
+          </div>
+          <div class="go-stat">
+            <span>Рекорд</span>
+            <strong id="goBest">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btnRetry" class="btn-primary" type="button">ЕЩЁ РАЗ</button>
+          <button id="btnToMenu" class="btn-secondary" type="button">В МЕНЮ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL PHOTO MODAL -->
+    <div id="photoModal" class="overlay modal-overlay hidden">
+      <div class="photo-card">
+        <img src="./assets/outlander-046.jpg" alt="Mitsubishi Outlander 2016 046 CH 02" />
+        <div class="photo-caption">
+          <span>Mitsubishi Outlander 2016 • KZ 046 CH 02</span>
+          <button id="btnClosePhoto" class="btn-secondary" type="button">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
